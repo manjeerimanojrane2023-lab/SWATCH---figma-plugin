@@ -1,0 +1,12 @@
+{
+    "name": "smart-variant",
+    "version": "1.0.0",
+    "description": "Figma plugin for generating color variants with smart gradient and text handling",
+    "scripts": {
+        "build": "tsc"
+    },
+    "devDependencies": {
+        "@figma/plugin-typings": "^1.79.0",
+        "typescript": "^5.0.0"
+    }
+}

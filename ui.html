@@ -1,0 +1,981 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>SWATCH</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Press+Start+2P&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #9B51E0;
+            /* Purple from design */
+            --primary-light: #E0E5FF;
+            --bg-color: #F8F9FC;
+            --text-color: #333333;
+            --card-bg: #FFFFFF;
+            --border-radius: 12px;
+            --shadow: 0px 4px 12px rgba(0, 0, 0, 0.08);
+            --font-family: 'Outfit', sans-serif;
+            --pixel-font: 'Press Start 2P', cursive;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family);
+            color: var(--text-color);
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* --- Header --- */
+        .header {
+            margin-bottom: 24px;
+        }
+
+        .logo {
+            font-family: var(--pixel-font);
+            font-size: 20px;
+            color: #8A65D4;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            /* Dotted effect is hard with just text, but font helps */
+        }
+
+        /* --- Main Content Grid --- */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 24px;
+            flex: 1;
+            min-height: 0;
+            overflow: visible;
+        }
+
+        /* --- Panels & Tabs --- */
+        .panel-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+            min-height: 0;
+            /* Fix for flex scrolling */
+        }
+
+        .tab-container {
+            display: flex;
+        }
+
+        .panel-tab {
+            background: #E0E6FF;
+            /* Matches the light purple/blue of the tab */
+            padding: 8px 24px;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            font-weight: 500;
+            color: #6B7280;
+            font-size: 14px;
+            position: relative;
+            z-index: 2;
+            /* Behind card content but visually connected */
+            margin-left: 0;
+        }
+
+        .panel-card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            border-top-left-radius: 0;
+            /* Connects to tab */
+            padding: 20px;
+            flex: 1;
+            box-shadow: 0 4px 20px rgba(138, 101, 212, 0.15);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 5;
+            margin-top: -1px;
+            /* Overrap tab bottom */
+            min-height: 0;
+            /* Fix for flex scrolling */
+        }
+
+        /* --- Layers Panel --- */
+        .layers-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .select-all-label {
+            font-size: 13px;
+            color: #8A65D4;
+            /* Purple text */
+            font-weight: 400;
+        }
+
+        /* Custom Toggle Switch (Dark Grey + Purple) */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 36px;
+            height: 20px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #4B5563;
+            /* Dark grey when inactive/checked? Design shows dark grey toggle */
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #9CA3AF;
+            /* Light grey dot */
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        /* When checked, maybe different? Design image shows 'select all' enabled with dark grey switch. */
+        input:checked+.slider {
+            background-color: #4B5563;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(16px);
+            background-color: #8A65D4;
+            /* Purple dot when active? Or just Keep grey? Let's go purple dot */
+        }
+
+        .layers-list {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 0;
+            /* Fix for flex scrolling */
+        }
+
+        .layer-item {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        /* Large Rounded Checkbox (Empty / Filled) */
+        .custom-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #D1D5DB;
+            /* Light grey border */
+            border-radius: 8px;
+            /* Rounded corners */
+            margin-right: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .layer-item:hover .custom-checkbox {
+            border-color: #9CA3AF;
+        }
+
+        .custom-checkbox.checked {
+            /* Design doesn't show a tick, it just shows selected state. 
+               Let's assume standard tick or fill.
+               The user image shows empty checkboxes.
+               If selected, maybe fill with purple?
+            */
+            background-color: #8A65D4;
+            border-color: #8A65D4;
+        }
+
+        .custom-checkbox svg {
+            width: 14px;
+            height: 14px;
+            fill: white;
+            display: none;
+        }
+
+        .custom-checkbox.checked svg {
+            display: block;
+        }
+
+        .layer-name {
+            font-size: 14px;
+            color: #6B7280;
+        }
+
+        /* Custom Scrollbar Track */
+        .scroller-track {
+            position: absolute;
+            right: 8px;
+            top: 60px;
+            bottom: 20px;
+            width: 6px;
+            background: #F3F4F6;
+            border-radius: 3px;
+            pointer-events: none;
+        }
+
+        .scroller-thumb {
+            width: 100%;
+            height: 40px;
+            /* Dynamic */
+            background-color: #C4B5FD;
+            /* Light purple */
+            border-radius: 3px;
+            position: absolute;
+            top: 0;
+        }
+
+        /* --- Colors Panel --- */
+        .colors-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 21px;
+            align-content: start;
+            justify-content: center;
+            justify-items: center;
+        }
+
+        .color-swatch-container {
+            position: relative;
+            width: 56px;
+            height: 56px;
+        }
+
+        .color-swatch {
+            width: 56px;
+            height: 56px;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: transform 0.1s;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.05);
+        }
+
+        /* Tab-style remove button at bottom center */
+        .remove-btn {
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #D1D5DB;
+            width: 25px;
+            height: 15px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            font-size: 10px;
+            line-height: 1;
+        }
+
+        .remove-btn::after {
+            content: "-";
+            margin-top: -2px;
+        }
+
+        .add-color-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 5px;
+            background: #E5E7EB;
+            /* Light grey background */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #8A65D4;
+            font-size: 24px;
+        }
+
+        .add-color-btn:hover {
+            background: #D1D5DB;
+        }
+
+        /* --- Footer / Generate Btn --- */
+        .footer {
+            margin-top: 32px;
+            display: flex;
+            display: flex;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .generate-btn {
+            background: linear-gradient(180deg, #D4C4FB 0%, #EBCBFD 100%);
+            /* Soft purple gradient */
+            border-radius: 50px;
+            padding: 12px 64px;
+            border: 2px solid #C4B5FD;
+            box-shadow: 0 4px 0px #C4B5FD;
+            /* specific '3d' shadow click effect */
+
+            font-family: var(--pixel-font);
+            font-size: 16px;
+            color: white;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: transform 0.1s, box-shadow 0.1s;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Sparkles/Stars on button */
+        .btn-icon {
+            font-size: 18px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0px #C4B5FD;
+        }
+
+        .generate-btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        /* --- Utilities --- */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background-color: #D1D5DB;
+            border-radius: 3px;
+        }
+
+        /* --- View Management --- */
+        #view-setup.view {
+            /* Default view */
+            display: flex;
+        }
+
+        .view {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* --- Additional Styles for Grid & Preview --- */
+        .nav-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .back-btn {
+            width: 63px;
+            height: 30px;
+            border-radius: 21px;
+            border: 1px solid #A792CC;
+            background: rgba(201, 190, 223, 0.60);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+            color: #7C5FB0;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            background: rgba(201, 190, 223, 0.80);
+            color: #6B4E9C;
+        }
+
+        /* Removed duplicate .grid-layout - see line 493 for main definition */
+
+        /* Removed duplicate .variant-card - see line 515 for main definition */
+
+        .variant-card:hover {
+            border-color: #8A65D4;
+            box-shadow: 0 4px 12px rgba(138, 101, 212, 0.1);
+        }
+
+        .secondary-btn {
+            background: #FFFFFF;
+            border: 2px solid #E5E7EB;
+            border-radius: 50px;
+            padding: 10px 32px;
+            font-family: var(--pixel-font);
+            font-size: 14px;
+            color: #6B7280;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .secondary-btn:hover {
+            border-color: #D1D5DB;
+            color: #374151;
+        }
+
+        .preview-box {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .btn-icon {
+            color: white;
+            filter: grayscale(100%) brightness(200%);
+        }
+
+        /* --- Variants Grid Styles --- */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-auto-rows: auto;
+            row-gap: 20px;
+            column-gap: 24px;
+            padding: 16px;
+            padding-bottom: 40px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        #view-grid .panel-card {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            border-top-right-radius: 0;
+            padding-bottom: 40px;
+        }
+
+        #view-preview .panel-card {
+            border-top-right-radius: 0;
+        }
+
+        .variant-card {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            min-height: 250px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: 0 0 16px rgba(0, 0, 0, 0.12);
+            cursor: pointer;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            margin-bottom: 24px;
+            box-sizing: border-box;
+        }
+
+        .variant-card img,
+        .variant-card svg {
+            width: 100%;
+            height: auto;
+            max-width: 100%;
+            display: block;
+        }
+
+        /* --- View Container Styles --- */
+        .view {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#E0E0E0 2px, transparent 2px);
+            background-size: 24px 24px;
+            padding: 24px;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SETUP VIEW -->
+    <div id="view-setup" class="view">
+        <div class="header">
+            <div class="logo">SWATCH</div>
+        </div>
+
+        <div class="main-grid">
+            <!-- Layers Panel -->
+            <div class="panel-container">
+                <div class="tab-container">
+                    <div class="panel-tab active">Layers</div>
+                </div>
+                <div class="panel-card">
+                    <div class="layers-header">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="select-all-toggle">
+                            <span class="slider"></span>
+                        </label>
+                        <span class="select-all-label">select all</span>
+                    </div>
+
+                    <div class="layers-list" id="layers-list">
+                        <!-- Layer items will be injected here -->
+                        <div class="layer-item">
+                            <div class="custom-checkbox checked"></div>
+                            <span class="layer-name">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Colors Panel -->
+            <div class="panel-container">
+                <div class="tab-container">
+                    <div class="panel-tab active">Colors</div>
+                </div>
+                <div class="panel-card" style="display: flex; flex-direction: column;">
+                    <div class="colors-grid" id="colors-grid">
+                        <!-- Colors injected here -->
+                        <!-- Add Button is now part of the grid in JS or HTML structure if static -->
+                    </div>
+
+                    <input type="color" id="native-picker" style="opacity:0; position:absolute; pointer-events:none;">
+
+                    <!-- Gradient Distribution Toggle - at bottom inside card -->
+                    <div id="gradient-toggle-container"
+                        style="display: none; margin-top: auto; padding-top: 16px; align-items: center; gap: 12px;">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="distribute-gradient-toggle">
+                            <span class="slider"></span>
+                        </label>
+                        <span class="select-all-label">distribute palette across gradient stops</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <button id="generate-btn" class="generate-btn">
+                <span class="btn-icon">✨</span> GENERATE
+            </button>
+        </div>
+    </div>
+
+    <!-- VARIANTS GRID VIEW -->
+    <div id="view-grid" class="view" style="display: none;">
+        <div class="header">
+            <div class="nav-row">
+                <div class="back-btn" id="btn-back-to-setup">◀</div>
+                <div class="logo">VARIANTS</div>
+            </div>
+        </div>
+
+        <div class="panel-container" style="flex:1;">
+            <div class="panel-tab">Generated</div>
+            <div class="panel-card">
+                <div class="grid-layout" id="variants-grid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <button id="btn-load-more" class="secondary-btn">LOAD MORE</button>
+        </div>
+    </div>
+
+    <!-- PREVIEW VIEW -->
+    <div id="view-preview" class="view" style="display: none;">
+        <div class="header">
+            <div class="nav-row">
+                <div class="back-btn" id="btn-back-to-grid">◀</div>
+                <div class="logo">PREVIEW</div>
+            </div>
+        </div>
+
+        <div class="panel-container" style="flex:1;">
+            <div class="panel-tab">Detail</div>
+            <div class="panel-card" style="align-items: center; justify-content: center; background: #FFFFFF;">
+                <div class="preview-box" id="preview-image-container">
+                    <!-- Image goes here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <button id="btn-paste" class="generate-btn">
+                PASTE TO CANVAS
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* --- State --- */
+        let layers = [];
+        let colors = ['#FF5733', '#33FF57', '#3357FF'];
+        let generatedVariants = [];
+        let selectedVariantIndex = -1;
+
+        /* --- Elements --- */
+        const views = {
+            setup: document.getElementById('view-setup'),
+            grid: document.getElementById('view-grid'),
+            preview: document.getElementById('view-preview')
+        };
+        const layersListEl = document.getElementById('layers-list');
+        const colorsGridEl = document.getElementById('colors-grid');
+        const selectAllToggle = document.getElementById('select-all-toggle');
+        const nativePicker = document.getElementById('native-picker');
+        const generateBtn = document.getElementById('generate-btn');
+        const variantsGridEl = document.getElementById('variants-grid');
+        const btnLoadMore = document.getElementById('btn-load-more');
+        const btnBackToSetup = document.getElementById('btn-back-to-setup');
+        const btnBackToGrid = document.getElementById('btn-back-to-grid');
+        const previewImgContainer = document.getElementById('preview-image-container');
+        const btnPaste = document.getElementById('btn-paste');
+
+        let pendingColorIndex = -1;
+
+        /* --- View Switching --- */
+        function switchView(viewName) {
+            Object.values(views).forEach(el => {
+                if (el) el.style.display = 'none';
+            });
+            if (views[viewName]) {
+                views[viewName].style.display = 'flex';
+            }
+        }
+
+        document.getElementById('btn-back-to-setup').onclick = () => switchView('setup');
+        document.getElementById('btn-back-to-grid').onclick = () => switchView('grid');
+
+        /* --- Rendering --- */
+
+        function renderLayers() {
+            layersListEl.innerHTML = '';
+            if (layers.length === 0) {
+                layersListEl.innerHTML = '<div style="padding:10px; color:#999; font-size:12px;">Select a Frame</div>';
+                return;
+            }
+            layers.forEach((layer, index) => {
+                const item = document.createElement('div');
+                item.className = 'layer-item';
+                item.onclick = (e) => toggleLayer(index);
+
+                const checkbox = document.createElement('div');
+                checkbox.className = `custom-checkbox ${layer.selected ? 'checked' : ''}`;
+                // No checkmark SVG in design, just filled/empty state
+
+                const name = document.createElement('span');
+                name.className = 'layer-name';
+                name.textContent = layer.name;
+
+                item.appendChild(checkbox);
+                item.appendChild(name);
+                layersListEl.appendChild(item);
+            });
+
+            // Show/hide gradient toggle based on whether any selected layer has gradient
+            const hasGradientLayers = layers.some(l => l.selected && l.hasGradient);
+            const gradientToggleContainer = document.getElementById('gradient-toggle-container');
+            if (hasGradientLayers) {
+                gradientToggleContainer.style.display = 'flex';
+            } else {
+                gradientToggleContainer.style.display = 'none';
+            }
+        }
+
+        function renderColors() {
+            colorsGridEl.innerHTML = '';
+            colors.forEach((color, index) => {
+                const container = document.createElement('div');
+                container.className = 'color-swatch-container';
+
+                const swatch = document.createElement('div');
+                swatch.className = 'color-swatch';
+                swatch.style.background = color;
+                swatch.onclick = () => openColorPicker(index);
+
+                const remove = document.createElement('div');
+                remove.className = 'remove-btn';
+                /* remove.textContent = '-'; implicitly handled by css content? No, need placeholder */
+                /* CSS uses ::after but let's keep clean html */
+                remove.onclick = (e) => {
+                    e.stopPropagation();
+                    removeColor(index);
+                };
+
+                container.appendChild(swatch);
+                container.appendChild(remove);
+                colorsGridEl.appendChild(container);
+            });
+
+            // Add "Add Button" as the last item in the grid
+            if (colors.length < 9) { // Limit to 9 for grid 3x3
+                const addContainer = document.createElement('div');
+                addContainer.className = 'color-swatch-container';
+
+                const addBtn = document.createElement('div');
+                addBtn.className = 'add-color-btn';
+                addBtn.textContent = '+';
+                addBtn.onclick = () => {
+                    colors.push('#CCCCCC'); // Default grey
+                    renderColors();
+                };
+
+                addContainer.appendChild(addBtn);
+                colorsGridEl.appendChild(addContainer);
+            }
+        }
+
+        function renderVariants(variants) {
+            generatedVariants = variants;
+            variantsGridEl.innerHTML = '';
+            if (variants.length === 0) {
+                variantsGridEl.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#999; margin-top:40px;">No variants generated</div>';
+                return;
+            }
+            variants.forEach((variant, index) => {
+                const card = document.createElement('div');
+                card.className = 'variant-card';
+
+                if (variant.previewSvg && variant.previewSvg.startsWith('data:image')) {
+                    const img = document.createElement('img');
+                    img.src = variant.previewSvg;
+                    img.style.width = '100%';
+                    img.style.height = '100%';
+                    img.style.objectFit = 'contain';
+                    card.appendChild(img);
+                } else {
+                    card.innerHTML = variant.previewSvg || `<div style="width:100%; height:100%; background:#eee;"></div>`;
+                    // Ensure SVG fits
+                    const svg = card.querySelector('svg');
+                    if (svg) {
+                        svg.setAttribute('width', '100%');
+                        svg.setAttribute('height', '100%');
+                        svg.style.width = '100%';
+                        svg.style.height = '100%';
+                    }
+                }
+
+                card.onclick = () => {
+                    selectedVariantIndex = index;
+                    renderPreview(variant);
+                    switchView('preview');
+                };
+
+                variantsGridEl.appendChild(card);
+            });
+        }
+
+        function renderPreview(variant) {
+            previewImgContainer.innerHTML = '';
+            if (variant.previewSvg && variant.previewSvg.startsWith('data:image')) {
+                const img = document.createElement('img');
+                img.src = variant.previewSvg;
+                img.style.width = '100%';
+                img.style.height = '100%';
+                img.style.objectFit = 'contain';
+                previewImgContainer.appendChild(img);
+            } else {
+                previewImgContainer.innerHTML = variant.previewSvg || '';
+                const svg = previewImgContainer.querySelector('svg');
+                if (svg) {
+                    svg.style.width = '100%';
+                    svg.style.height = '100%';
+                    svg.removeAttribute('width');
+                    svg.removeAttribute('height'); // Allow flex scaling
+                }
+            }
+        }
+
+        /* --- Actions --- */
+
+        function toggleLayer(index) {
+            layers[index].selected = !layers[index].selected;
+            renderLayers();
+            updateSelectAllState();
+        }
+
+        function toggleSelectAll(checked) {
+            layers.forEach(l => l.selected = checked);
+            renderLayers();
+        }
+
+        function updateSelectAllState() {
+            const allSelected = layers.every(l => l.selected);
+            selectAllToggle.checked = allSelected;
+        }
+
+        function removeColor(index) {
+            colors.splice(index, 1);
+            renderColors();
+        }
+
+        function openColorPicker(index) {
+            pendingColorIndex = index;
+            nativePicker.value = colors[index];
+            nativePicker.click();
+        }
+
+        /* --- Event Listeners --- */
+
+        selectAllToggle.onchange = (e) => {
+            toggleSelectAll(e.target.checked);
+        };
+
+        // Add Color Handler is now inside renderColors()
+
+        nativePicker.oninput = (e) => {
+            if (pendingColorIndex !== -1) {
+                colors[pendingColorIndex] = e.target.value;
+                renderColors();
+            }
+        };
+
+        generateBtn.onclick = () => {
+            const selectedLayers = layers.filter(l => l.selected).map(l => l.id);
+            if (selectedLayers.length === 0) return;
+
+            // Show loading state
+            generateBtn.innerHTML = '<span class="btn-icon">⏳</span> GENERATING...';
+
+            // Reset local state for new generation
+            generatedVariants = [];
+
+            // Get gradient distribution toggle state
+            const distributeGradient = document.getElementById('distribute-gradient-toggle').checked;
+
+            parent.postMessage({
+                pluginMessage: {
+                    type: 'generate-variants',
+                    layers: selectedLayers,
+                    colors: colors,
+                    startIndex: 0,
+                    distributeGradient: distributeGradient
+                }
+            }, '*');
+        };
+
+        btnLoadMore.onclick = () => {
+            const selectedLayers = layers.filter(l => l.selected).map(l => l.id);
+            const distributeGradient = document.getElementById('distribute-gradient-toggle').checked;
+            btnLoadMore.textContent = "LOADING...";
+            parent.postMessage({
+                pluginMessage: {
+                    type: 'generate-variants',
+                    layers: selectedLayers,
+                    colors: colors,
+                    startIndex: generatedVariants.length,
+                    distributeGradient: distributeGradient
+                }
+            }, '*');
+        };
+
+        btnPaste.onclick = () => {
+            if (selectedVariantIndex !== -1) {
+                const distributeGradient = document.getElementById('distribute-gradient-toggle').checked;
+                parent.postMessage({
+                    pluginMessage: {
+                        type: 'paste-variant',
+                        variant: generatedVariants[selectedVariantIndex],
+                        palette: colors,
+                        distributeGradient: distributeGradient
+                    }
+                }, '*');
+            }
+        };
+
+        /* --- Message Handling --- */
+        window.onmessage = (event) => {
+            const msg = event.data.pluginMessage;
+            console.log("Received message:", msg); // Debug log
+
+            if (msg.type === 'load-layers') {
+                // Set all layers to deselected initially (toggle is OFF by default)
+                layers = msg.layers.map(layer => ({ ...layer, selected: false }));
+                renderLayers();
+            } else if (msg.type === 'error') {
+                generateBtn.innerHTML = '<span class="btn-icon">✨</span> GENERATE';
+                console.error(msg.message);
+            } else if (msg.type === 'generated-variants') {
+                console.log("Variants received:", msg.variants.length, "New generation:", msg.isNewGeneraton); // Debug log
+                generateBtn.innerHTML = '<span class="btn-icon">✨</span> GENERATE';
+                btnLoadMore.textContent = "LOAD MORE";
+
+                if (msg.isNewGeneraton) {
+                    console.log("Switching to grid view..."); // Debug log
+                    generatedVariants = msg.variants;
+                    switchView('grid');
+                } else {
+                    generatedVariants = [...generatedVariants, ...msg.variants];
+                }
+
+                renderVariants(generatedVariants);
+
+                // Toggle Load More button
+                if (msg.hasMore) {
+                    btnLoadMore.style.display = 'block';
+                } else {
+                    btnLoadMore.style.display = 'none';
+                }
+            }
+        };
+
+        /* --- Init --- */
+        renderColors();
+        // Request layers explicitly to be safe
+        parent.postMessage({ pluginMessage: { type: 'get-layers' } }, '*');
+
+    </script>
+</body>
+
+</html>
